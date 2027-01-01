@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import Jimp from 'jimp';
+import { Jimp } from 'jimp';
 import Tesseract from 'tesseract.js';
 
 import { processAndSolveImage } from './image.service.js';
@@ -18,11 +18,11 @@ describe('Image service', () => {
     };
     jest.spyOn(Tesseract, 'createWorker').mockResolvedValue(worker);
     jest.spyOn(console, 'log').mockImplementation(() => {});
-    const image = new Jimp(91, 91, 'white');
+    const image = new Jimp({ width: 91, height: 91, color: 'white' });
     image.scan(0, 0, 91, 91, function (x, y) {
       if (x % 10 === 0 || y % 10 === 0) this.setPixelColor(0x000000ff, x, y);
     });
-    const buffer = await image.getBufferAsync(Jimp.MIME_PNG);
+    const buffer = await image.getBuffer('image/png');
 
     const solution = await processAndSolveImage({ buffer });
 
@@ -41,11 +41,11 @@ describe('Image service', () => {
     };
     jest.spyOn(Tesseract, 'createWorker').mockResolvedValue(worker);
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    const image = new Jimp(91, 91, 'white');
+    const image = new Jimp({ width: 91, height: 91, color: 'white' });
     image.scan(0, 0, 91, 91, function (x, y) {
       if (x % 10 === 0 || y % 10 === 0) this.setPixelColor(0x000000ff, x, y);
     });
-    const buffer = await image.getBufferAsync(Jimp.MIME_PNG);
+    const buffer = await image.getBuffer('image/png');
 
     expect(await processAndSolveImage({ buffer })).toBeNull();
     expect(worker.terminate).toHaveBeenCalledTimes(1);
