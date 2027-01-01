@@ -1,4 +1,4 @@
-import * as Jimp from 'jimp';
+import { Jimp } from 'jimp';
 import Tesseract from 'tesseract.js';
 
 import { solveSudoku } from './sudoku.service.js';
@@ -19,7 +19,7 @@ import { solveSudoku } from './sudoku.service.js';
 export const processAndSolveImage = async (file) => {
   let worker;
   try {
-    const image = await Jimp.default.read(file.buffer);
+    const image = await Jimp.read(file.buffer);
 
     // 1. Pre-processing
     image.greyscale().contrast(0.5).autocrop();
@@ -27,7 +27,7 @@ export const processAndSolveImage = async (file) => {
     // We find the bounding box of the puzzle by finding the first non-white pixels
     // This is a crude way to find the grid without contour detection.
     const bounds = findGridBounds(image);
-    image.crop(bounds.x, bounds.y, bounds.width, bounds.height);
+    image.crop({ x: bounds.x, y: bounds.y, w: bounds.width, h: bounds.height });
 
     const puzzleGrid = Array(9).fill(0).map(() => Array(9).fill(0));
     const cellWidth = image.bitmap.width / 9;
@@ -44,12 +44,12 @@ export const processAndSolveImage = async (file) => {
     // 3. OCR on each cell
     for (let i = 0; i < 9; i++) {
       for (let j = 0; j < 9; j++) {
-        const cellImage = image.clone().crop(j * cellWidth, i * cellHeight, cellWidth, cellHeight);
+        const cellImage = image.clone().crop({ x: j * cellWidth, y: i * cellHeight, w: cellWidth, h: cellHeight });
 
         // Further process the cell for better OCR accuracy
         const processedCell = await processCellForOcr(cellImage);
 
-        const buffer = await processedCell.getBufferAsync(Jimp.default.MIME_PNG);
+        const buffer = await processedCell.getBuffer('image/png');
 
         const { data: { text } } = await worker.recognize(buffer);
         const digit = parseInt(text.trim(), 10);
@@ -119,7 +119,7 @@ const processCellForOcr = async (cellImage) => {
     // Create a new white image with padding
     const paddedWidth = cellImage.bitmap.width * 2;
     const paddedHeight = cellImage.bitmap.height * 2;
-    const paddedImage = new Jimp.default(paddedWidth, paddedHeight, 'white');
+    const paddedImage = new Jimp({ width: paddedWidth, height: paddedHeight, color: 'white' });
 
     // Composite the digit in the center of the padded image
     const x = Math.floor((paddedWidth - cellImage.bitmap.width) / 2);
