@@ -34,8 +34,8 @@ test('hardened merge preserves nested values, symbols, array merging and the Jes
 });
 
 test('Jimp can decode a real PNG through the patched file-type adapter', async () => {
-  const Jimp = require('jimp');
-  const png = await new Jimp(10, 10, 'white').getBufferAsync(Jimp.MIME_PNG);
+  const { Jimp } = require('jimp');
+  const png = await new Jimp({ width: 10, height: 10, color: 'white' }).getBuffer('image/png');
   assert.deepEqual(await require('file-type').fromBuffer(png), { ext: 'png', mime: 'image/png' });
   const decoded = await Jimp.read(png);
   assert.equal(decoded.bitmap.width, 10);
