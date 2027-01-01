@@ -68,6 +68,7 @@
     "frontend"
   ],
   "overrides": {
+    "test-exclude": "^8.0.0",
     "concurrently": {
       "shell-quote": "^1.12.0"
     },
